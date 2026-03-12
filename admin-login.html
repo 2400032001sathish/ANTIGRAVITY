@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <title>Admin Login - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Premium 3D Background */
+        #canvas-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            top: 0;
+            left: 0;
+        }
+
+        /* Dark gradient overlay */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(10,15,30,0.7) 0%, rgba(0,0,10,0.9) 100%);
+            z-index: 0;
+        }
+
+        /* Glassmorphism Login Panel */
+        .auth-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 50px 45px;
+            text-align: center;
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.5),
+                0 0 100px rgba(0,150,255,0.05),
+                inset 0 0 80px rgba(255,255,255,0.02);
+            width: 400px;
+            animation: panelFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes panelFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Top golden accent line */
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0,200,255,0.8), rgba(255,200,0,0.6), transparent);
+            border-radius: 50%;
+        }
+
+        .auth-container h2 {
+            font-size: 28px;
+            margin-bottom: 35px;
+            background: linear-gradient(135deg, #00d4ff 0%, #00ff88 50%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .auth-container input {
+            display: block;
+            margin: 18px auto;
+            padding: 14px 20px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid rgba(0,200,255,0.3);
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .auth-container input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .auth-container input:focus {
+            outline: none;
+            border-color: rgba(0,200,255,0.8);
+            box-shadow: 0 0 25px rgba(0,200,255,0.2), inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .auth-container button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d4ff 0%, #00aaff 100%);
+            color: #000;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .auth-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,200,255,0.4);
+            background: linear-gradient(135deg, #33ddff 0%, #22bbff 100%);
+        }
+
+        .auth-container p {
+            margin-top: 20px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .auth-container a {
+            color: #00d4ff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .auth-container a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0,200,255,0.5);
+        }
+
+        /* Lock icon */
+        .lock-icon {
+            font-size: 45px;
+            margin-bottom: 5px;
+            display: block;
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(0,200,255,0.2);
+            border-top: 3px solid #00d4ff;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .auth-container {
+                width: 90%;
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+<body class="auth-body">
+
+<div id="canvas-container"></div>
+<div class="bg-overlay"></div>
+
+<div class="auth-container">
+    <span class="lock-icon">🔐</span>
+    <h2>Admin Login</h2>
+
+    <input type="text" id="adminUser" placeholder="Admin Username">
+    <input type="password" id="adminPass" placeholder="Admin Password">
+
+    <button onclick="adminLogin()">Secure Login</button>
+
+    <p><a href="admin-forgot-password.html">Forgot Password?</a></p>
+    <p><a href="index.html">← Back to Home</a></p>
+
+    <div id="loader" class="loader hidden"></div>
+
+<script>
+    // ============================================
+    // PREMIUM 3D BACKGROUND - Three.js
+    // Geometric Shapes + Particles + Bloom Effect
+    // ============================================
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.3;
+
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    // Dark gradient background
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = 512;
+    bgCanvas.height = 512;
+    const bgCtx = bgCanvas.getContext('2d');
+    const gradient = bgCtx.createRadialGradient(256, 256, 0, 256, 256, 400);
+    gradient.addColorStop(0, '#0a0a1a');
+    gradient.addColorStop(0.4, '#050510');
+    gradient.addColorStop(1, '#000005');
+    bgCtx.fillStyle = gradient;
+    bgCtx.fillRect(0, 0, 512, 512);
+    const bgTexture = new THREE.CanvasTexture(bgCanvas);
+    scene.background = bgTexture;
+
+    // Fog for depth
+    scene.fog = new THREE.FogExp2(0x050510, 0.008);
+
+    // ============================================
+    // LIGHTING - Neon Blue and Gold tones
+    // ============================================
+    const ambientLight = new THREE.AmbientLight(0x404080, 0.4);
+    scene.add(ambientLight);
+
+    // Neon blue point lights
+    const pointLight1 = new THREE.PointLight(0x00d4ff, 2, 50);
+    pointLight1.position.set(15, 10, 15);
+    scene.add(pointLight1);
+
+    const pointLight2 = new THREE.PointLight(0x00ff88, 1.5, 45);
+    pointLight2.position.set(-15, -5, 10);
+    scene.add(pointLight2);
+
+    // Gold accent light
+    const pointLight3 = new THREE.PointLight(0xffaa00, 1, 40);
+    pointLight3.position.set(0, 15, -10);
+    scene.add(pointLight3);
+
+    // Rim light
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.3);
+    rimLight.position.set(-10, 10, -10);
+    scene.add(rimLight);
+
+    // ============================================
+    // FLOATING GEOMETRIC OBJECTS
+    // ============================================
+    const geometricObjects = [];
+
+    // Glass-like material
+    const glassMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0x88ccff,
+        metalness: 0.1,
+        roughness: 0.05,
+        transmission: 0.9,
+        thickness: 0.5,
+        transparent: true,
+        opacity: 0.7
+    });
+
+    // Neon metallic material
+    const neonMaterial = new THREE.MeshStandardMaterial({
+        color: 0x00ffff,
+        metalness: 0.9,
+        roughness: 0.1,
+        emissive: 0x00ffff,
+        emissiveIntensity: 0.3
+    });
+
+    // Gold material
+    const goldMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffd700,
+        metalness: 0.95,
+        roughness: 0.15,
+        emissive: 0xffd700,
+        emissiveIntensity: 0.15
+    });
+
+    // Dark metallic
+    const darkMaterial = new THREE.MeshStandardMaterial({
+        color: 0x222244,
+        metalness: 0.8,
+        roughness: 0.2,
+        emissive: 0x111122,
+        emissiveIntensity: 0.1
+    });
+
+    // Create spheres
+    for (let i = 0; i < 12; i++) {
+        const geometry = new THREE.SphereGeometry(0.5 + Math.random() * 0.5, 32, 32);
+        const material = [glassMaterial, neonMaterial, darkMaterial][Math.floor(Math.random() * 3)].clone();
+        const sphere = new THREE.Mesh(geometry, material);
+        
+        sphere.position.x = (Math.random() - 0.5) * 35;
+        sphere.position.y = (Math.random() - 0.5) * 25;
+        sphere.position.z = (Math.random() - 0.5) * 25 - 5;
+        
+        sphere.userData = {
+            rotationSpeed: {
+                x: (Math.random() - 0.5) * 0.015,
+                y: (Math.random() - 0.5) * 0.02,
+                z: (Math.random() - 0.5) * 0.01
+            },
+            floatSpeed: 0.3 + Math.random() * 0.4,
+            floatOffset: Math.random() * Math.PI * 2,
+            initialY: sphere.position.y,
+            initialX: sphere.position.x
+        };
+        
+        const scale = 0.5 + Math.random() * 1.2;
+        sphere.scale.set(scale, scale, scale);
+        
+        geometricObjects.push(sphere);
+        scene.add(sphere);
+    }
+
+    // Create cubes
+    for (let i = 0; i < 10; i++) {
+        const geometry = new THREE.BoxGeometry(0.6 + Math.random() * 0.4, 0.6 + Math.random() * 0.4, 0.6 + Math.random() * 0.4);
+        const material = [neonMaterial.clone(), goldMaterial.clone(), darkMaterial.clone()][Math.floor(Math.random() * 3)];
+        const cube = new THREE.Mesh(geometry, material);
+        
+        cube.position.x = (Math.random() - 0.5) * 40;
+        cube.position.y = (Math.random() - 0.5) * 28;
+        cube.position.z = (Math.random() - 0.5) * 30 - 8;
+        
+        cube.userData = {
+            rotationSpeed: {
+                x: (Math.random() - 0.5) * 0.012,
+                y: (Math.random() - 0.5) * 0.018,
+                z: (Math.random() - 0.5) * 0.008
+            },
+            floatSpeed: 0.25 + Math.random() * 0.35,
+            floatOffset: Math.random() * Math.PI * 2,
+            initialY: cube.position.y,
+            initialX: cube.position.x
+        };
+        
+        const scale = 0.6 + Math.random() * 1;
+        cube.scale.set(scale, scale, scale);
+        
+        geometricObjects.push(cube);
+        scene.add(cube);
+    }
+
+    // Create torus shapes
+    for (let i = 0; i < 8; i++) {
+        const geometry = new THREE.TorusGeometry(0.4 + Math.random() * 0.3, 0.12 + Math.random() * 0.08, 16, 50);
+        const material = [glassMaterial.clone(), neonMaterial.clone()][Math.floor(Math.random() * 2)];
+        const torus = new THREE.Mesh(geometry, material);
+        
+        torus.position.x = (Math.random() - 0.5) * 38;
+        torus.position.y = (Math.random() - 0.5) * 26;
+        torus.position.z = (Math.random() - 0.5) * 28 - 6;
+        
+        torus.userData = {
+            rotationSpeed: {
+                x: (Math.random() - 0.5) * 0.01,
+                y: (Math.random() - 0.5) * 0.025,
+                z: (Math.random() - 0.5) * 0.008
+            },
+            floatSpeed: 0.2 + Math.random() * 0.3,
+            floatOffset: Math.random() * Math.PI * 2,
+            initialY: torus.position.y,
+            initialX: torus.position.x
+        };
+        
+        const scale = 0.7 + Math.random() * 1.1;
+        torus.scale.set(scale, scale, scale);
+        
+        geometricObjects.push(torus);
+        scene.add(torus);
+    }
+
+    // ============================================
+    // THOUSANDS OF PARTICLES - Digital Galaxy
+    // ============================================
+    const particleCount = 2000;
+    const particleGeometry = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(particleCount * 3);
+    const particleColors = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+        particlePositions[i * 3] = (Math.random() - 0.5) * 80;
+        particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 60;
+        particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 60 - 15;
+        
+        // Random neon colors
+        const color = new THREE.Color();
+        const colorChoice = Math.random();
+        if (colorChoice < 0.33) {
+            color.setHex(0x00d4ff); // Cyan
+        } else if (colorChoice < 0.66) {
+            color.setHex(0x00ff88); // Green
+        } else {
+            color.setHex(0xffd700); // Gold
+        }
+        particleColors[i * 3] = color.r;
+        particleColors[i * 3 + 1] = color.g;
+        particleColors[i * 3 + 2] = color.b;
+    }
+
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+    const particleMaterial = new THREE.PointsMaterial({
+        size: 0.08,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true,
+        vertexColors: true
+    });
+
+    const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particleSystem);
+
+    // ============================================
+    // CAMERA SETUP
+    // ============================================
+    camera.position.z = 18;
+    camera.position.y = 2;
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    document.addEventListener('mousemove', (event) => {
+        mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    // ============================================
+    // ANIMATION LOOP
+    // ============================================
+    let time = 0;
+
+    function animate() {
+        requestAnimationFrame(animate);
+        time += 0.003;
+
+        // Smooth camera parallax movement
+        targetX += (mouseX * 0.8 - targetX) * 0.02;
+        targetY += (-mouseY * 0.5 - targetY) * 0.02;
+        
+        camera.position.x = Math.sin(time * 0.3) * 0.5 + targetX;
+        camera.position.y = 2 + Math.cos(time * 0.2) * 0.3 + targetY;
+        camera.lookAt(0, 0, -5);
+
+        // Animate geometric objects
+        geometricObjects.forEach((obj, index) => {
+            const data = obj.userData;
+            
+            // Floating motion
+            obj.position.y = data.initialY + Math.sin(time * data.floatSpeed + data.floatOffset) * 0.8;
+            obj.position.x = data.initialX + Math.cos(time * data.floatSpeed * 0.5 + data.floatOffset) * 0.4;
+            
+            // Rotation
+            obj.rotation.x += data.rotationSpeed.x;
+            obj.rotation.y += data.rotationSpeed.y;
+            obj.rotation.z += data.rotationSpeed.z;
+            
+            // Emissive pulsing for neon materials
+            if (obj.material.emissive) {
+                obj.material.emissiveIntensity = 0.2 + Math.sin(time * 2 + index) * 0.15;
+            }
+        });
+
+        // Animate particles - digital galaxy movement
+        const positions = particleSystem.geometry.attributes.position.array;
+        const colors = particleSystem.geometry.attributes.color.array;
+        
+        for (let i = 0; i < particleCount; i++) {
+            const i3 = i * 3;
+            
+            // Slow drifting
+            positions[i3 + 1] += Math.sin(time + i * 0.01) * 0.002;
+            positions[i3] += Math.cos(time * 0.5 + i * 0.01) * 0.001;
+            
+            // Reset particles that go too far
+            if (positions[i3 + 1] < -30) positions[i3 + 1] = 30;
+            if (positions[i3 + 1] > 30) positions[i3 + 1] = -30;
+            if (positions[i3] < -40) positions[i3] = 40;
+            if (positions[i3] > 40) positions[i3] = -40;
+        }
+        particleSystem.geometry.attributes.position.needsUpdate = true;
+        
+        // Slow rotation of particle system
+        particleSystem.rotation.y = time * 0.02;
+        particleSystem.rotation.x = Math.sin(time * 0.1) * 0.1;
+
+        // Animate point lights
+        pointLight1.position.x = Math.sin(time * 0.5) * 20;
+        pointLight1.position.z = Math.cos(time * 0.5) * 20;
+        
+        pointLight2.position.x = Math.sin(time * 0.3 + 2) * 18;
+        pointLight2.position.z = Math.cos(time * 0.3 + 2) * 18;
+        
+        pointLight3.position.y = 15 + Math.sin(time * 0.4) * 5;
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ============================================
+    // ADMIN LOGIN FUNCTION
+    // ============================================
+    function adminLogin() {
+        const user = document.getElementById("adminUser").value;
+        const pass = document.getElementById("adminPass").value;
+
+        if(user === "" || pass === "") {
+            alert("❌ Please fill all fields");
+            return;
+        }
+
+        // Only admin: sathish reddy can login
+        if(user === "sathish reddy" && pass === "Sathish@630") {
+            localStorage.setItem("adminLoggedIn", "true");
+            localStorage.setItem("user", user);
+            localStorage.setItem("userRole", "admin");
+            localStorage.setItem("userEmail", "admin@antigravity.com");
+            document.getElementById("loader").classList.remove("hidden");
+
+            setTimeout(() => {
+                window.location.href = "admin-dashboard.html";
+            }, 2000);
+            return;
+        }
+
+        alert("❌ Invalid Admin Credentials!");
+    }
+</script>
+
+</body>
+</html>

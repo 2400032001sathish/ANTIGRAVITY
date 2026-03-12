@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <title>Payment - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body class="auth-body">
+
+<div class="auth-container payment-container">
+    <h2>Complete Payment</h2>
+
+    <div class="payment-details">
+        <h3 id="serviceType"></h3>
+        <p>Amount to Pay: <span class="amount-display" id="amountDisplay">₹0</span></p>
+        <p id="userTypeDisplay" style="color: #667eea; font-size: 14px; font-weight: bold;"></p>
+    </div>
+
+    <!-- CLIENT PAYMENT - UPI QR CODE -->
+    <div id="clientPaymentSection" class="payment-section" style="display: none;">
+        <h3>💳 Pay via UPI</h3>
+        
+        <div class="upi-section">
+            <!-- Tab Navigation -->
+            <div class="upi-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd;">
+                <button onclick="switchUPITab('manual')" class="tab-btn active-tab" style="flex: 1; padding: 12px; background: none; border: none; cursor: pointer; font-size: 16px; color: #667eea; font-weight: bold; border-bottom: 3px solid #667eea;">📱 Manual Payment</button>
+                <button onclick="switchUPITab('scanner')" class="tab-btn" style="flex: 1; padding: 12px; background: none; border: none; cursor: pointer; font-size: 16px; color: #999; font-weight: bold;">📸 Scan QR</button>
+            </div>
+
+            <!-- Manual Payment Tab -->
+            <div id="manualPaymentTab" class="upi-tab-content" style="display: block;">
+                <h4>UPI Account Details</h4>
+                
+                <div class="upi-id-box">
+                    <p>UPI ID: <strong id="upiIdDisplay">6304101559@ybl</strong></p>
+                    <button onclick="copyUPI()" class="copy-btn" style="background: #17a2b8; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">📋 Copy UPI ID</button>
+                </div>
+
+                <div class="qr-code-section" style="margin: 20px 0; text-align: center;">
+                    <h4>🔗 Scan QR Code to Pay</h4>
+                    <img id="qrCode" src="" alt="QR Code" class="qr-image" style="max-width: 300px; border: 2px solid #ddd; padding: 10px; border-radius: 8px;">
+                    <p class="qr-note">Use Google Pay, PhonePe, BHIM, or any UPI app</p>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button onclick="openUPIApp()" class="confirm-btn" style="background: #28a745; flex: 1;">📱 Open in UPI App</button>
+                    <button onclick="downloadQRCode()" class="confirm-btn" style="background: #17a2b8; flex: 1;">⬇️ Download QR</button>
+                </div>
+            </div>
+
+            <!-- QR Scanner Tab -->
+            <div id="scannerPaymentTab" class="upi-tab-content" style="display: none;">
+                <h4>Scan UPI QR Code</h4>
+                
+                <div style="background: #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                    <p style="color: #666; font-size: 14px; margin-bottom: 15px;">📸 Use your device camera to scan a UPI QR code or upload an image</p>
+                    
+                    <!-- Camera Section -->
+                    <div id="cameraSection" style="margin-bottom: 20px;">
+                        <button onclick="startCamera()" class="confirm-btn" style="background: #ff9800;">🎥 Start Camera</button>
+                        <button onclick="stopCamera()" class="confirm-btn" style="background: #dc3545; display: none;" id="stopCameraBtn">⛔ Stop Camera</button>
+                    </div>
+
+                    <!-- Video Preview -->
+                    <video id="cameraPreview" style="display: none; max-width: 100%; border-radius: 8px; margin-bottom: 15px; background: #000;"></video>
+                    
+                    <!-- Canvas for QR Processing -->
+                    <canvas id="qrCanvas" style="display: none;"></canvas>
+
+                    <!-- File Upload Alternative -->
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+                        <p style="color: #666; font-size: 14px; margin-bottom: 10px;">Or upload a QR code image:</p>
+                        <input type="file" id="qrImageInput" accept="image/*" onchange="processUploadedQR(event)" style="width: 100%; padding: 10px; border: 2px dashed #667eea; border-radius: 5px; cursor: pointer;">
+                    </div>
+
+                    <!-- Scanner Result -->
+                    <div id="scannerResult" style="margin-top: 20px; padding: 15px; background: #fff; border-radius: 5px; display: none;">
+                        <p style="color: #28a745; font-weight: bold; margin-bottom: 10px;" id="scanResultText"></p>
+                        <button onclick="verifyScanResult()" class="confirm-btn" style="background: #28a745;">✓ Proceed with this UPI</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Confirmation -->
+            <div class="payment-status" style="margin-top: 20px;">
+                <h4>Confirm Payment</h4>
+                <p style="color: #666; font-size: 13px; margin-bottom: 10px;">⚠️ Please ensure you have completed the payment in your UPI app before confirming.</p>
+                <div class="status-item">
+                    <input type="checkbox" id="paymentConfirm">
+                    <label for="paymentConfirm">I have completed the UPI payment</label>
+                </div>
+                <button onclick="confirmClientPayment()" class="confirm-btn" id="confirmPaymentBtn">✓ Confirm Payment</button>
+                <p style="color: #999; font-size: 12px; margin-top: 10px;">This will verify your payment and generate an order confirmation.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PAYMENT - RAZORPAY -->
+    <div id="adminPaymentSection" class="payment-section" style="display: none;">
+        <h3>🔐 Secure Payment Gateway</h3>
+        <p>Click the button below to proceed with secure payment via Razorpay</p>
+        <button onclick="initiateAdminPayment()" class="confirm-btn" id="payBtn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 30px; font-size: 16px;">
+            Pay Now with Razorpay
+        </button>
+    </div>
+
+    <!-- PAYMENT STATUS -->
+    <div id="paymentStatus" class="payment-section" style="display: none;">
+        <h4>Payment Status</h4>
+        <div id="statusMessage" style="padding: 15px; background: #f0f0f0; border-radius: 5px; margin: 10px 0;"></div>
+        <div id="paymentDetails" style="padding: 10px; background: #f9f9f9; border-left: 4px solid #667eea; margin: 10px 0;"></div>
+        <button onclick="checkPaymentStatus()" class="confirm-btn">Check Status</button>
+        <button onclick="goToDashboard()" class="confirm-btn" style="background: #28a745; margin-left: 10px;">Back to Dashboard</button>
+    </div>
+
+    <!-- LOADING SPINNER -->
+    <div id="loadingSpinner" style="display: none; text-align: center; padding: 40px;">
+        <div style="border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+        <p>Verifying your payment with server...</p>
+        <p style="font-size: 12px; color: #999;">This may take a few seconds</p>
+    </div>
+
+    <p><a href="dashboard.html">← Back to Dashboard</a></p>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.payment-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin: 20px 0;
+}
+
+.upi-id-box {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.upi-id-box p {
+    margin: 10px 0;
+}
+
+.qr-code-section {
+    padding: 20px;
+    background: #f0f0f0;
+    border-radius: 8px;
+}
+
+.qr-image {
+    max-width: 250px;
+    margin: 10px auto;
+    display: block;
+}
+
+.qr-note {
+    margin: 10px 0 0 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.copy-btn {
+    background: #17a2b8;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.copy-btn:hover {
+    background: #138496;
+}
+
+.confirm-btn {
+    width: 100%;
+    padding: 12px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+    margin-top: 10px;
+}
+
+.confirm-btn:hover {
+    background: #764ba2;
+}
+
+.confirm-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.status-item {
+    padding: 10px 0;
+}
+
+.status-item input[type="checkbox"] {
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.status-item label {
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Tab Styles */
+.upi-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ddd;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #999;
+    font-weight: bold;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn.active-tab {
+    color: #667eea;
+    border-bottom: 3px solid #667eea;
+}
+
+.tab-btn:hover {
+    color: #667eea;
+}
+
+.upi-tab-content {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Camera and Scanner Styles */
+#cameraPreview {
+    width: 100%;
+    max-width: 500px;
+    border-radius: 8px;
+    background: #000;
+    margin: 15px auto;
+    display: block;
+}
+
+#qrImageInput {
+    display: block;
+    margin: 10px 0;
+}
+
+.scanner-section {
+    text-align: center;
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.js"></script>
+<script>
+const BACKEND_URL = "http://localhost:5000";
+const UPI_ID = "6304101559@ybl";
+const UPISERVER_QR_URL = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=";
+
+let currentOrder = null;
+let isAdminUser = false;
+let cameraStream = null;
+let scannedUPI = null;
+
+// ==================== INITIALIZATION ====================
+window.onload = function() {
+    if(!localStorage.getItem("user")) {
+        window.location.href = "login.html";
+    }
+    
+    const userRole = localStorage.getItem("userRole") || "client";
+    isAdminUser = userRole === "admin";
+    
+    loadPaymentDetails();
+    
+    if (isAdminUser) {
+        document.getElementById("adminPaymentSection").style.display = "block";
+        document.getElementById("userTypeDisplay").textContent = "👔 Admin Payment";
+    } else {
+        document.getElementById("clientPaymentSection").style.display = "block";
+        document.getElementById("userTypeDisplay").textContent = "👤 Client Payment";
+        generateQRCode();
+    }
+}
+
+// ==================== UPI TAB NAVIGATION ====================
+function switchUPITab(tabName) {
+    // Hide all tabs
+    document.getElementById("manualPaymentTab").style.display = "none";
+    document.getElementById("scannerPaymentTab").style.display = "none";
+
+    // Remove active state from all buttons
+    const tabs = document.querySelectorAll(".tab-btn");
+    tabs.forEach(tab => {
+        tab.classList.remove("active-tab");
+        tab.style.color = "#999";
+        tab.style.borderBottom = "none";
+    });
+
+    // Show selected tab
+    if (tabName === "manual") {
+        document.getElementById("manualPaymentTab").style.display = "block";
+        tabs[0].classList.add("active-tab");
+        tabs[0].style.color = "#667eea";
+        tabs[0].style.borderBottom = "3px solid #667eea";
+        stopCamera();
+    } else if (tabName === "scanner") {
+        document.getElementById("scannerPaymentTab").style.display = "block";
+        tabs[1].classList.add("active-tab");
+        tabs[1].style.color = "#667eea";
+        tabs[1].style.borderBottom = "3px solid #667eea";
+    }
+}
+
+// ==================== PAYMENT DETAILS ====================
+function loadPaymentDetails() {
+    const videoRequest = localStorage.getItem("videoRequest");
+    const webRequest = localStorage.getItem("webRequest");
+    const videoPricing = JSON.parse(localStorage.getItem("videoPricing") || '{"price": 1000}');
+    const webPricing = JSON.parse(localStorage.getItem("webPricing") || '{"basic": 3000, "intermediate": 5000, "advanced": 8000}');
+
+    let amount = 0;
+    let serviceType = "";
+
+    if(videoRequest) {
+        amount = videoPricing.price;
+        serviceType = "🎬 Video Editing";
+        localStorage.setItem("currentPaymentService", "video");
+        localStorage.setItem("currentPaymentAmount", amount);
+    } else if(webRequest) {
+        amount = webPricing.intermediate || 5000;
+        serviceType = "🌐 Website Development";
+        localStorage.setItem("currentPaymentService", "website");
+        localStorage.setItem("currentPaymentAmount", amount);
+    }
+
+    document.getElementById("serviceType").textContent = serviceType;
+    document.getElementById("amountDisplay").textContent = "₹" + amount.toLocaleString();
+    document.getElementById("upiIdDisplay").textContent = UPI_ID;
+}
+
+// ==================== CLIENT PAYMENT - UPI ====================
+
+function generateQRCode() {
+    const amount = localStorage.getItem("currentPaymentAmount");
+    const user = localStorage.getItem("user") || "Customer";
+    
+    // UPI Deep Link Format: upi://pay?pa=UPI_ID&pn=NAME&am=AMOUNT&tn=NOTE
+    const upiString = `upi://pay?pa=${UPI_ID}&pn=Antigravity%20Digital&am=${amount}&tn=Service%20Payment%20from%20${encodeURIComponent(user)}`;
+    
+    const qrCodeUrl = UPISERVER_QR_URL + encodeURIComponent(upiString);
+    document.getElementById("qrCode").src = qrCodeUrl;
+}
+
+function copyUPI() {
+    const upiId = document.getElementById("upiIdDisplay").textContent;
+    navigator.clipboard.writeText(upiId).then(() => {
+        alert("✅ UPI ID copied to clipboard!");
+    }).catch(() => {
+        alert("Failed to copy UPI ID");
+    });
+}
+
+function openUPIApp() {
+    const amount = localStorage.getItem("currentPaymentAmount") || "0";
+    const user = localStorage.getItem("user") || "Customer";
+    
+    // Create UPI deep link
+    const upiLink = `upi://pay?pa=${UPI_ID}&pn=Antigravity%20Digital&am=${amount}&tn=Service%20Payment%20from%20${encodeURIComponent(user)}`;
+    
+    // Try to open UPI app
+    window.location.href = upiLink;
+}
+
+function downloadQRCode() {
+    const qrImage = document.getElementById("qrCode");
+    const link = document.createElement("a");
+    link.href = qrImage.src;
+    link.download = `UPI_QR_${Date.now()}.png`;
+    link.click();
+}
+
+// ==================== QR CODE SCANNER ====================
+
+async function startCamera() {
+    try {
+        // Request camera permission
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+        });
+
+        const videoElement = document.getElementById("cameraPreview");
+        videoElement.srcObject = cameraStream;
+        videoElement.style.display = "block";
+
+        document.getElementById("cameraSection").style.display = "none";
+        document.getElementById("stopCameraBtn").style.display = "block";
+
+        // Start scanning
+        scanQRCode();
+    } catch (error) {
+        alert("❌ Cannot access camera: " + error.message);
+    }
+}
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    document.getElementById("cameraPreview").style.display = "none";
+    document.getElementById("cameraSection").style.display = "block";
+    document.getElementById("stopCameraBtn").style.display = "none";
+    document.getElementById("scannerResult").style.display = "none";
+}
+
+function scanQRCode() {
+    const video = document.getElementById("cameraPreview");
+    const canvas = document.getElementById("qrCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const scan = () => {
+        if (cameraStream) {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+            if (code) {
+                handleScannedQRCode(code.data);
+            } else {
+                requestAnimationFrame(scan);
+            }
+        }
+    };
+
+    scan();
+}
+
+function handleScannedQRCode(data) {
+    // Parse UPI data from QR code
+    if (data.includes("upi://")) {
+        // Extract UPI ID from the scanned data
+        const upiMatch = data.match(/pa=([^&]+)/);
+        if (upiMatch) {
+            scannedUPI = decodeURIComponent(upiMatch[1]);
+            showScannerResult(scannedUPI);
+        }
+    } else {
+        // Assume it's a UPI ID directly
+        scannedUPI = data;
+        showScannerResult(data);
+    }
+}
+
+function showScannerResult(upiId) {
+    stopCamera();
+    
+    const resultDiv = document.getElementById("scannerResult");
+    const resultText = document.getElementById("scanResultText");
+    resultText.textContent = `✓ UPI ID Scanned: ${upiId}`;
+    resultDiv.style.display = "block";
+}
+
+function processUploadedQR(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.getElementById("qrCanvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+            if (code) {
+                handleScannedQRCode(code.data);
+            } else {
+                alert("❌ No QR code found in the image");
+            }
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function verifyScanResult() {
+    if (!scannedUPI) {
+        alert("❌ No UPI ID scanned");
+        return;
+    }
+
+    // Update the UPI ID display with scanned value
+    document.getElementById("upiIdDisplay").textContent = scannedUPI;
+    
+    // Switch back to manual tab
+    switchUPITab("manual");
+    
+    alert(`✅ UPI ID verified: ${scannedUPI}`);
+}
+
+// ==================== PAYMENT CONFIRMATION ====================
+
+async function confirmClientPayment() {
+    const isConfirmed = document.getElementById("paymentConfirm").checked;
+    const confirmBtn = document.getElementById("confirmPaymentBtn");
+    
+    if(!isConfirmed) {
+        alert("❌ Please confirm that you have completed the payment");
+        return;
+    }
+
+    const service = localStorage.getItem("currentPaymentService");
+    const amount = localStorage.getItem("currentPaymentAmount");
+    const user = localStorage.getItem("user");
+    const email = localStorage.getItem("userEmail") || "user@example.com";
+    const upiId = document.getElementById("upiIdDisplay").textContent;
+
+    if (!user || !service || !amount || !upiId) {
+        alert("❌ Missing payment details");
+        return;
+    }
+
+    // Disable button and show loading
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "⏳ Verifying Payment...";
+    document.getElementById("loadingSpinner").style.display = "block";
+    
+    try {
+        // Step 1: Create UPI Payment Request on Backend
+        const createResponse = await fetch(`${BACKEND_URL}/api/payments/upi/create`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId: user,
+                email: email,
+                serviceType: service,
+                amount: parseInt(amount),
+                upiId: upiId
+            })
+        });
+
+        if (!createResponse.ok) {
+            throw new Error('Failed to create payment request on server');
+        }
+
+        const createData = await createResponse.json();
+
+        if (!createData.success) {
+            throw new Error(createData.message || 'Failed to create payment');
+        }
+
+        const orderId = createData.orderId;
+
+        // Step 2: Verify Payment on Backend
+        const verifyResponse = await fetch(`${BACKEND_URL}/api/payments/upi/verify`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderId: orderId,
+                upiId: upiId
+            })
+        });
+
+        if (!verifyResponse.ok) {
+            throw new Error('Payment verification failed on server');
+        }
+
+        const verifyData = await verifyResponse.json();
+
+        if (!verifyData.success) {
+            throw new Error(verifyData.message || 'Payment verification failed');
+        }
+
+        document.getElementById("loadingSpinner").style.display = "none";
+        confirmBtn.textContent = "✓ Payment Verified!";
+
+        // Step 3: Save Payment Record Locally
+        const paymentRecord = {
+            orderId: orderId,
+            user: user,
+            service: service,
+            amount: amount,
+            upiId: upiId,
+            timestamp: new Date().toISOString(),
+            status: "completed",
+            paymentMethod: "upi"
+        };
+
+        let payments = JSON.parse(localStorage.getItem("allPayments") || "[]");
+        payments.push(paymentRecord);
+        localStorage.setItem("allPayments", JSON.stringify(payments));
+
+        let upiPayments = JSON.parse(localStorage.getItem("upiPayments") || "[]");
+        upiPayments.push(paymentRecord);
+        localStorage.setItem("upiPayments", JSON.stringify(upiPayments));
+
+        // Step 4: Show Success
+        showPaymentSuccess("✅ Payment Verified Successfully!", {
+            orderId: orderId,
+            orderStatus: "paid",
+            amount: amount,
+            serviceType: service,
+            paymentMethod: "upi",
+            createdAt: new Date(),
+            updatedAt: new Date()
+        });
+
+        // Clear payment data
+        localStorage.removeItem("currentPaymentService");
+        localStorage.removeItem("currentPaymentAmount");
+        scannedUPI = null;
+
+        // Redirect after 3 seconds
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 3000);
+
+    } catch (error) {
+        console.error('Payment confirmation error:', error);
+        document.getElementById("loadingSpinner").style.display = "none";
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "✓ Confirm Payment";
+        showStatus("❌ Payment verification failed: " + error.message, "error");
+    }
+}
+
+// ==================== ADMIN PAYMENT - RAZORPAY ====================
+
+async function initiateAdminPayment() {
+    try {
+        const user = localStorage.getItem("user") || "Admin";
+        const email = localStorage.getItem("userEmail") || "admin@example.com";
+        const serviceType = localStorage.getItem("currentPaymentService");
+        const amount = parseInt(localStorage.getItem("currentPaymentAmount"));
+
+        if (!user || !serviceType || !amount) {
+            alert("❌ Invalid payment details. Please try again.");
+            return;
+        }
+
+        document.getElementById("loadingSpinner").style.display = "block";
+        document.getElementById("payBtn").disabled = true;
+
+        const orderResponse = await fetch(`${BACKEND_URL}/api/payments/create-order`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId: user,
+                email: email,
+                serviceType: serviceType,
+                amount: amount,
+                metadata: {
+                    serviceDetails: `${serviceType} Service`,
+                    description: `Payment for ${serviceType} service`,
+                    userRole: "admin"
+                }
+            })
+        });
+
+        if (!orderResponse.ok) {
+            throw new Error('Failed to create order');
+        }
+
+        const orderData = await orderResponse.json();
+        currentOrder = orderData;
+
+        if (!orderData.success) {
+            throw new Error(orderData.message);
+        }
+
+        document.getElementById("loadingSpinner").style.display = "none";
+
+        const options = {
+            key: orderData.keyId,
+            amount: orderData.amount * 100,
+            currency: orderData.currency,
+            order_id: orderData.razorpayOrderId,
+            name: "Antigravity Digital",
+            description: `Payment for ${serviceType} service`,
+            image: "https://via.placeholder.com/200",
+            prefill: {
+                name: orderData.prefill.name,
+                email: orderData.prefill.email
+            },
+            theme: {
+                color: "#667eea"
+            },
+            handler: handleAdminPaymentSuccess,
+            modal: {
+                ondismiss: function() {
+                    document.getElementById("loadingSpinner").style.display = "none";
+                    document.getElementById("payBtn").disabled = false;
+                    showStatus("❌ Payment Cancelled", "error");
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+
+    } catch (error) {
+        console.error('Error initiating payment:', error);
+        document.getElementById("loadingSpinner").style.display = "none";
+        document.getElementById("payBtn").disabled = false;
+        alert("❌ Error creating payment: " + error.message);
+    }
+}
+
+async function handleAdminPaymentSuccess(response) {
+    try {
+        document.getElementById("loadingSpinner").style.display = "block";
+
+        const verifyResponse = await fetch(`${BACKEND_URL}/api/payments/verify-payment`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+                orderId: currentOrder.orderId
+            })
+        });
+
+        if (!verifyResponse.ok) {
+            throw new Error('Payment verification failed');
+        }
+
+        const verifyData = await verifyResponse.json();
+
+        if (verifyData.success) {
+            localStorage.setItem("lastPaymentOrder", JSON.stringify(verifyData.order));
+            localStorage.setItem("paymentStatus", "completed");
+            
+            localStorage.removeItem("currentPaymentService");
+            localStorage.removeItem("currentPaymentAmount");
+            localStorage.removeItem("videoRequest");
+            localStorage.removeItem("webRequest");
+
+            showPaymentSuccess("✅ Payment Successful!", verifyData.order);
+
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 3000);
+        } else {
+            throw new Error(verifyData.message);
+        }
+
+    } catch (error) {
+        console.error('Error verifying payment:', error);
+        document.getElementById("loadingSpinner").style.display = "none";
+        showStatus("❌ Payment verification failed: " + error.message, "error");
+    }
+}
+
+// ==================== COMMON FUNCTIONS ====================
+
+async function checkPaymentStatus() {
+    try {
+        if (!currentOrder) {
+            alert("❌ No order found");
+            return;
+        }
+
+        document.getElementById("loadingSpinner").style.display = "block";
+
+        const statusResponse = await fetch(`${BACKEND_URL}/api/payments/status/${currentOrder.orderId}`);
+        const statusData = await statusResponse.json();
+
+        document.getElementById("loadingSpinner").style.display = "none";
+
+        if (statusData.success) {
+            showPaymentSuccess("📊 Payment Status", statusData);
+        } else {
+            showStatus("❌ Unable to fetch status: " + statusData.message, "error");
+        }
+
+    } catch (error) {
+        console.error('Error checking status:', error);
+        document.getElementById("loadingSpinner").style.display = "none";
+        showStatus("❌ Error: " + error.message, "error");
+    }
+}
+
+function showPaymentSuccess(title, data) {
+    const statusDiv = document.getElementById("paymentStatus");
+    const statusMessageDiv = document.getElementById("statusMessage");
+    const paymentDetailsDiv = document.getElementById("paymentDetails");
+
+    document.getElementById("clientPaymentSection").style.display = "none";
+    document.getElementById("adminPaymentSection").style.display = "none";
+
+    let statusColor = '#dc3545';
+    if (data.orderStatus === 'paid' || data.status === 'completed') {
+        statusColor = '#28a745';
+    } else if (data.orderStatus === 'pending') {
+        statusColor = '#ffc107';
+    }
+
+    statusMessageDiv.innerHTML = `
+        <div style="color: ${statusColor}; font-weight: bold; font-size: 18px;">
+            ${title}
+        </div>
+        <p style="margin-top: 10px;">Order Status: <strong>${(data.orderStatus || data.status).toUpperCase()}</strong></p>
+        <p style="color: #666; font-size: 14px; margin-top: 5px;">Redirecting to dashboard in 3 seconds...</p>
+    `;
+
+    paymentDetailsDiv.innerHTML = `
+        <p><strong>Order ID:</strong> ${data.orderId}</p>
+        <p><strong>Amount:</strong> ₹${data.amount}</p>
+        <p><strong>Service:</strong> ${data.serviceType}</p>
+        <p><strong>Payment Method:</strong> ${data.paymentMethod || 'UPI'}</p>
+        <p><strong>Payment Status:</strong> ${data.paymentStatus || 'COMPLETED'}</p>
+        <p><strong>Created:</strong> ${new Date(data.createdAt).toLocaleString()}</p>
+        <p><strong>Updated:</strong> ${new Date(data.updatedAt).toLocaleString()}</p>
+    `;
+
+    statusDiv.style.display = "block";
+}
+
+function showStatus(message, type = "info") {
+    const statusDiv = document.getElementById("paymentStatus");
+    const statusMessageDiv = document.getElementById("statusMessage");
+
+    document.getElementById("clientPaymentSection").style.display = "none";
+    document.getElementById("adminPaymentSection").style.display = "none";
+
+    let color = '#17a2b8';
+    if (type === 'error') {
+        color = '#dc3545';
+    } else if (type === 'success') {
+        color = '#28a745';
+    }
+
+    statusMessageDiv.innerHTML = `
+        <div style="color: ${color}; font-weight: bold;">
+            ${message}
+        </div>
+    `;
+
+    statusDiv.style.display = "block";
+}
+
+function goToDashboard() {
+    window.location.href = "dashboard.html";
+}
+
+function goBackToDashboard() {
+    window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

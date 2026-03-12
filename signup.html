@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <title>Signup - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <h2>Create Account</h2>
+
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button onclick="signup()">Sign Up</button>
+
+    <p>Or signup with:</p>
+    <button class="oauth-btn facebook-btn" onclick="facebookSignup()">f Facebook</button>
+    <button class="oauth-btn gmail-btn" onclick="gmailSignup()">Gmail</button>
+
+    <p>Already have account? <a href="login.html">Login</a></p>
+
+    <div id="loader" class="loader hidden"></div>
+</div>
+
+<script>
+// Check if user already exists - redirect to login
+window.onload = function() {
+    if(localStorage.getItem("user")) {
+        window.location.href = "login.html";
+    }
+}
+
+function signup() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+
+    if(user === "" || pass === "") {
+        alert("❌ Please fill all fields");
+        return;
+    }
+
+    // Check if user already exists
+    const existingUser = localStorage.getItem("user");
+    if(existingUser && existingUser !== "") {
+        alert("❌ User already exists! Please login with your credentials.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    localStorage.setItem("user", user);
+    localStorage.setItem("pass", pass);
+    localStorage.setItem("userRole", "client");  // Set role as client
+    localStorage.removeItem("loginMethod");
+    
+    // Clear any previous session
+    localStorage.removeItem("sessionToken");
+
+    document.getElementById("loader").classList.remove("hidden");
+
+    // Show success message and redirect to login
+    setTimeout(() => {
+        alert("✅ Account created successfully! Please login with your credentials.");
+        window.location.href = "login.html";
+    }, 1500);
+}
+
+function facebookSignup() {
+    // Facebook SDK integration (simplified)
+    const user = "facebook_user_" + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem("user", user);
+    localStorage.setItem("pass", "oauth_facebook");
+    localStorage.setItem("loginMethod", "facebook");
+    localStorage.setItem("userRole", "client");  // Set role as client
+    
+    document.getElementById("loader").classList.remove("hidden");
+    setTimeout(() => {
+        window.location.href = "dashboard.html";
+    }, 2000);
+}
+
+function gmailSignup() {
+    // Gmail OAuth integration (simplified)
+    const user = "gmail_user_" + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem("user", user);
+    localStorage.setItem("pass", "oauth_gmail");
+    localStorage.setItem("loginMethod", "gmail");
+    localStorage.setItem("userRole", "client");  // Set role as client
+    
+    document.getElementById("loader").classList.remove("hidden");
+    setTimeout(() => {
+        window.location.href = "dashboard.html";
+    }, 2000);
+}
+</script>
+
+</body>
+</html>

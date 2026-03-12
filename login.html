@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <title>Login - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <h2>Login</h2>
+
+    <input type="text" id="loginUser" placeholder="Username">
+    <input type="password" id="loginPass" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p>Or login with:</p>
+    <button class="oauth-btn facebook-btn" onclick="facebookLogin()">f Facebook</button>
+    <button class="oauth-btn gmail-btn" onclick="gmailLogin()">Gmail</button>
+
+    <p>Want new account? <button class="link-btn" onclick="createNewAccount()">Create New Account</button></p>
+
+    <div id="loader" class="loader hidden"></div>
+</div>
+
+<script>
+// Check if user already has a valid session - redirect to dashboard
+window.onload = function() {
+    const sessionToken = localStorage.getItem("sessionToken");
+    const sessionUser = localStorage.getItem("sessionUser");
+    if(sessionToken && sessionUser) {
+        // User is already logged in, redirect to dashboard
+        window.location.href = "dashboard.html";
+    }
+}
+
+function login() {
+    const user = document.getElementById("loginUser").value;
+    const pass = document.getElementById("loginPass").value;
+
+    const storedUser = localStorage.getItem("user");
+    const storedPass = localStorage.getItem("pass");
+
+    if(user === "" || pass === "") {
+        alert("❌ Please fill all fields");
+        return;
+    }
+
+    if(user === storedUser && pass === storedPass) {
+        // Set user role as client
+        localStorage.setItem("userRole", "client");
+        
+        // Create session token for this login
+        const sessionToken = "session_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem("sessionToken", sessionToken);
+        localStorage.setItem("sessionUser", user);
+        
+        document.getElementById("loader").classList.remove("hidden");
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 2000);
+    } else {
+        alert("❌ Invalid Credentials");
+    }
+}
+
+function facebookLogin() {
+    // Facebook OAuth login (simplified)
+    const storedUser = localStorage.getItem("user");
+    const loginMethod = localStorage.getItem("loginMethod");
+    
+    if(storedUser && loginMethod === "facebook") {
+        document.getElementById("loader").classList.remove("hidden");
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 2000);
+    } else {
+        alert("Please signup with Facebook first");
+    }
+}
+
+function gmailLogin() {
+    // Gmail OAuth login (simplified)
+    const storedUser = localStorage.getItem("user");
+    const loginMethod = localStorage.getItem("loginMethod");
+    
+    if(storedUser && loginMethod === "gmail") {
+        document.getElementById("loader").classList.remove("hidden");
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 2000);
+    } else {
+        alert("Please signup with Gmail first");
+    }
+}
+
+// Create new account - clear storage and go to signup
+function createNewAccount() {
+    localStorage.clear();
+    window.location.href = "signup.html";
+}
+</script>
+
+</body>
+</html>

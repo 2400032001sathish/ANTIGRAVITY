@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>ANTIGRAVITY DIGITAL</h1>
+        <p>We Build Digital Assets That Print Money 🚀</p>
+        <button onclick="scrollToContact()">Hire Me</button>
+        <p class="admin-link"><a href="admin-login.html">Admin Login</a></p>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services scroll-animate">
+        <h2>Available Services</h2>
+        <div class="card-container">
+            <div class="card scroll-animate" onclick="goToSignup('video')">
+                <h3>🎬 Video Editing</h3>
+                <p>Reels, YouTube, Business Ads, Agency Edits</p>
+            </div>
+
+            <div class="card scroll-animate delay-1" onclick="goToSignup('photo')">
+                <h3>📸 Photo Editing</h3>
+                <p>Portrait, Product, Wedding, Background Removal</p>
+            </div>
+
+            <div class="card scroll-animate delay-2" onclick="goToSignup('web')">
+                <h3>💻 Website Development</h3>
+                <p>Business & Agency Websites</p>
+            </div>
+
+            <div class="card scroll-animate delay-3" onclick="goToSignup('affiliate')">
+                <h3>🛍 Affiliate Products</h3>
+                <p>Premium curated digital products</p>
+            </div>
+        </div>
+        
+        <!-- Scroll Down Button to Contact -->
+        <div class="scroll-down-btn scroll-animate delay-4" onclick="scrollToContact()">
+            <span>↓</span> Scroll to Contact
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact scroll-animate" id="contact">
+
+        <h2>Contact Us</h2>
+        <p class="contact-tagline">Get in touch with us for your digital needs</p>
+        
+        <!-- Quick Action Buttons -->
+        <div class="quick-actions scroll-animate">
+            <a href="tel:+916304101559" class="action-btn-primary">
+                <span>📞</span> Call Now
+            </a>
+            <a href="https://wa.me/916304101559" target="_blank" class="action-btn-whatsapp">
+                <span>💬</span> WhatsApp
+            </a>
+            <a href="mailto:munnamsathish@gmail.com" class="action-btn-primary">
+                <span>✉️</span> Email
+            </a>
+        </div>
+
+        <!-- Contact Info Cards -->
+        <div class="contact-cards">
+            <div class="contact-card scroll-animate">
+                <div class="card-icon">📞</div>
+                <h3>Phone</h3>
+                <p><a href="tel:+916304101559">+91 6304101559</a></p>
+            </div>
+            
+            <div class="contact-card scroll-animate delay-1">
+                <div class="card-icon">✉️</div>
+                <h3>Email</h3>
+                <p><a href="mailto:munnamsathish@gmail.com">munnamsathish@gmail.com</a></p>
+            </div>
+            
+            <div class="contact-card scroll-animate delay-2">
+                <div class="card-icon">📍</div>
+                <h3>Location</h3>
+                <p>Chirala, Andhra Pradesh<br>India</p>
+            </div>
+            
+            <div class="contact-card scroll-animate delay-3">
+                <div class="card-icon">🏢</div>
+                <h3>Business Hours</h3>
+                <p>Mon - Sat: 9:00 AM - 8:00 PM<br>Sunday: Closed</p>
+            </div>
+        </div>
+
+        <!-- Social Media Section -->
+        <div class="social-section scroll-animate">
+            <h3>Follow Us</h3>
+            <div class="social-links">
+                <a href="https://instagram.com/Sathish_reddy_7_" target="_blank" class="social-btn instagram">
+                    <span>📸</span> Instagram
+                </a>
+                <a href="https://www.linkedin.com/in/sathish-reddy-77365231a" target="_blank" class="social-btn linkedin">
+                    <span>💼</span> LinkedIn
+                </a>
+                <a href="https://twitter.com/antigravitydigital" target="_blank" class="social-btn twitter">
+                    <span>𝕏</span> Twitter
+                </a>
+                <a href="https://youtube.com/@antigravitydigital" target="_blank" class="social-btn youtube">
+                    <span>▶️</span> YouTube
+                </a>
+                <a href="https://facebook.com/antigravitydigital" target="_blank" class="social-btn facebook">
+                    <span>📘</span> Facebook
+                </a>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-section scroll-animate">
+            <h3>Find Us</h3>
+            <div class="map-placeholder">
+                <p>📍 Chirala, Andhra Pradesh, India</p>
+                <small>Click on the address above for directions</small>
+            </div>
+        </div>
+
+        <!-- Founder Info -->
+        <div class="founder-section scroll-animate">
+            <h3>About the Founder</h3>
+            <p class="founder-name">M SATHISH REDDY</p>
+            <p class="founder-title">Founder & CEO, Antigravity Digital</p>
+            <p class="founder-desc">Building digital assets that print money. Specializing in video editing, web development, and digital marketing solutions.</p>
+        </div>
+
+        <p class="last-line scroll-animate">Ready to start your project? Contact us today! 🚀</p>
+    </section>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

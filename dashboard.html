@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#000000">
+    <title>Dashboard - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+
+<div class="sidebar">
+    <h2>Antigravity</h2>
+    <ul>
+        <li onclick="showSection('video')">🎬 Video Editing</li>
+        <li onclick="showSection('photo')">📸 Photo Editing</li>
+        <li onclick="showSection('web')">💻 Website Dev</li>
+        <li onclick="showSection('affiliate')">🛍 Affiliate</li>
+        <li onclick="logout()">🚪 Logout</li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <div id="video" class="section">
+        <h2>Video Editing Request</h2>
+        
+        <div class="request-section">
+            <h3>Write Your Request</h3>
+            <textarea id="videoRequest" placeholder="Describe your video project..."></textarea>
+            
+            <div class="upload-section">
+                <h4>+ Add Reference Videos or Images</h4>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" multiple accept="video/*,image/*" style="display: none;">
+                    <p>Click to upload or drag & drop</p>
+                    <small>Video or Image files</small>
+                </div>
+                <div id="fileList" class="file-list"></div>
+            </div>
+
+            <button onclick="submitVideoRequest()">Submit Request</button>
+        </div>
+
+        <div class="gallery-section">
+            <h3>Or Select From Sample Requests</h3>
+            <div class="sample-gallery">
+                <div class="sample-card" onclick="selectSample('YouTube Intro - 30 second cinematic intro with logo reveal')">
+                    <p>🎬 YouTube Intro</p>
+                    <small>30 sec cinematic intro</small>
+                </div>
+                <div class="sample-card" onclick="selectSample('Instagram Reel - Trending audio with smooth transitions and effects')">
+                    <p>📱 Instagram Reel</p>
+                    <small>Trending audio remix</small>
+                </div>
+                <div class="sample-card" onclick="selectSample('Business Promo - Professional product showcase with subtitle')">
+                    <p>💼 Business Promo</p>
+                    <small>Product showcase</small>
+                </div>
+                <div class="sample-card" onclick="selectSample('Testimonial Video - Customer review with B-roll and captions')">
+                    <p>⭐ Testimonial Video</p>
+                    <small>Review with captions</small>
+                </div>
+                <div class="sample-card" onclick="selectSample('Motion Graphics - Animated text explainer for startup')">
+                    <p>✨ Motion Graphics</p>
+                    <small>Animated explainer</small>
+                </div>
+                <div class="sample-card" onclick="selectSample('Agency Reel - Portfolio showcase with latest work')">
+                    <p>🎪 Agency Reel</p>
+                    <small>Portfolio showcase</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="photo" class="section hidden">
+        <h2>Photo Editing Request</h2>
+
+        <div class="request-section">
+            <h3>Describe Your Photo Editing Requirements</h3>
+            <textarea id="photoRequest" placeholder="Describe your photo editing project..."></textarea>
+            
+            <div class="upload-section">
+                <h4>+ Add Reference Images</h4>
+                <div class="upload-area" id="photoUploadArea">
+                    <input type="file" id="photoFileInput" multiple accept="image/*" style="display: none;">
+                    <p>Click to upload or drag & drop</p>
+                    <small>Image files (JPG, PNG, RAW)</small>
+                </div>
+                <div id="photoFileList" class="file-list"></div>
+            </div>
+
+            <div class="purpose-section">
+                <h4>What Type of Photo Editing Do You Need?</h4>
+                <div class="purpose-grid">
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'portrait')">
+                        <span>👤</span>
+                        <p>Portrait Retouching</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'product')">
+                        <span>📦</span>
+                        <p>Product Photography</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'wedding')">
+                        <span>💒</span>
+                        <p>Wedding Albums</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'background')">
+                        <span>🖼️</span>
+                        <p>Background Removal</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'color')">
+                        <span>🎨</span>
+                        <p>Color Correction</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'artistic')">
+                        <span>🎭</span>
+                        <p>Artistic Effects</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'social')">
+                        <span>📱</span>
+                        <p>Social Media Posts</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePhotoPurpose(this, 'banner')">
+                        <span>🎪</span>
+                        <p>Banners & Flyers</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="submitPhotoRequest()">Submit Request</button>
+        </div>
+
+        <div class="gallery-section">
+            <h3>Or Select From Sample Services</h3>
+            <div class="sample-gallery">
+                <div class="sample-card" onclick="selectPhotoSample('Portrait Retouching - Skin smoothing, blemish removal, and professional editing')">
+                    <p>👤 Portrait</p>
+                    <small>Professional retouching</small>
+                </div>
+                <div class="sample-card" onclick="selectPhotoSample('Product Photography - E-commerce ready images with clean background')">
+                    <p>📦 Product</p>
+                    <small>E-commerce ready</small>
+                </div>
+                <div class="sample-card" onclick="selectPhotoSample('Wedding Album - Complete album editing with color grading')">
+                    <p>💒 Wedding</p>
+                    <small>Album editing</small>
+                </div>
+                <div class="sample-card" onclick="selectPhotoSample('Background Removal - Transparent background for products and portraits')">
+                    <p>🖼️ Background</p>
+                    <small>Remove background</small>
+                </div>
+                <div class="sample-card" onclick="selectPhotoSample('Color Grading - Professional color correction and tonal adjustments')">
+                    <p>🎨 Color Grade</p>
+                    <small>Color correction</small>
+                </div>
+                <div class="sample-card" onclick="selectPhotoSample('Social Media Pack - Instagram, Facebook posts and stories')">
+                    <p>📱 Social Media</p>
+                    <small>Posts & stories</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="web" class="section hidden">
+        <h2>Website Development Request</h2>
+
+        <div class="request-section">
+            <h3>Describe Your Website Idea</h3>
+            <textarea id="webRequest" placeholder="Describe your website idea..."></textarea>
+            
+            <div class="upload-section">
+                <h4>+ Add Reference Videos or Images</h4>
+                <div class="upload-area" id="webUploadArea">
+                    <input type="file" id="webFileInput" multiple accept="video/*,image/*" style="display: none;">
+                    <p>Click to upload or drag & drop</p>
+                    <small>Video or Image files</small>
+                </div>
+                <div id="webFileList" class="file-list"></div>
+            </div>
+
+            <div class="purpose-section">
+                <h4>What's the Purpose of Your Website?</h4>
+                <div class="purpose-grid">
+                    <div class="purpose-card" onclick="togglePurpose(this, 'smallbusiness')">
+                        <span>🏪</span>
+                        <p>Small Business</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'ecommerce')">
+                        <span>🛒</span>
+                        <p>Online Shop</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'agency')">
+                        <span>🏢</span>
+                        <p>Agency/Studio</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'portfolio')">
+                        <span>🎨</span>
+                        <p>Portfolio</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'blog')">
+                        <span>📝</span>
+                        <p>Blog/Content</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'corporate')">
+                        <span>🏛️</span>
+                        <p>Corporate Site</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'saas')">
+                        <span>☁️</span>
+                        <p>SaaS/App</p>
+                    </div>
+                    <div class="purpose-card" onclick="togglePurpose(this, 'community')">
+                        <span>👥</span>
+                        <p>Community</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="submitWebRequest()">Submit Request</button>
+        </div>
+    </div>
+
+    <div id="affiliate" class="section hidden">
+        <h2>Affiliate Products</h2>
+        <p class="affiliate-intro">Premium curated digital products that we recommend 🚀</p>
+        
+        <!-- Pinterest Section -->
+        <div class="affiliate-section">
+            <h3>📌 Pinterest Business</h3>
+            <p>Follow our Pinterest for design inspiration and ideas</p>
+            <div class="affiliate-links">
+                <a href="https://in.pinterest.com/antigravitydigital/" target="_blank" class="affiliate-btn pinterest">
+                    <span>📌</span> Follow on Pinterest
+                </a>
+            </div>
+            <p class="affiliate-note">Get design ideas, video editing inspiration, and trending content ideas!</p>
+        </div>
+
+        <!-- Other Platforms -->
+        <div class="affiliate-section">
+            <h3>🌐 Connect With Us</h3>
+            <div class="affiliate-platforms">
+                <a href="https://instagram.com/Sathish_reddy_7_" target="_blank" class="platform-card">
+                    <span class="platform-icon">📸</span>
+                    <span class="platform-name">Instagram</span>
+                    <span class="platform-desc">@Sathish_reddy_7_</span>
+                </a>
+                <a href="https://www.linkedin.com/in/sathish-reddy-77365231a" target="_blank" class="platform-card">
+                    <span class="platform-icon">💼</span>
+                    <span class="platform-name">LinkedIn</span>
+                    <span class="platform-desc">Connect professionally</span>
+                </a>
+                <a href="https://youtube.com/@antigravitydigital" target="_blank" class="platform-card">
+                    <span class="platform-icon">▶️</span>
+                    <span class="platform-name">YouTube</span>
+                    <span class="platform-desc">Watch our tutorials</span>
+                </a>
+                <a href="https://twitter.com/antigravitydigital" target="_blank" class="platform-card">
+                    <span class="platform-icon">𝕏</span>
+                    <span class="platform-name">Twitter/X</span>
+                    <span class="platform-desc">Latest updates</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Coming Soon Products -->
+        <div class="affiliate-section">
+            <h3>🎁 Coming Soon Products</h3>
+            <div class="products-grid">
+                <div class="product-card">
+                    <span class="product-icon">🎬</span>
+                    <h4>Video Editing Presets</h4>
+                    <p>Professional LUTs and presets for cinematic looks</p>
+                    <span class="coming-soon">Coming Soon</span>
+                </div>
+                <div class="product-card">
+                    <span class="product-icon">🌐</span>
+                    <h4>Website Templates</h4>
+                    <p>Ready-to-use website templates for businesses</p>
+                    <span class="coming-soon">Coming Soon</span>
+                </div>
+                <div class="product-card">
+                    <span class="product-icon">📱</span>
+                    <h4>Social Media Kits</h4>
+                    <p>Instagram & Facebook post templates</p>
+                    <span class="coming-soon">Coming Soon</span>
+                </div>
+                <div class="product-card">
+                    <span class="product-icon">🎨</span>
+                    <h4>Logo Design Pack</h4>
+                    <p>Professional logo designs for brands</p>
+                    <span class="coming-soon">Coming Soon</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="affiliate-footer">Stay tuned for exciting digital products! 🎉</p>
+    </div>
+</div>
+
+<script>
+if (!localStorage.getItem("user")) {
+    window.location.href = "login.html";
+}
+
+// Get selected service
+const selectedService = localStorage.getItem("selectedService");
+
+// Hide all sections first
+document.querySelectorAll(".section").forEach(sec => {
+    sec.classList.add("hidden");
+});
+
+// Show only selected section
+if (selectedService === "video") {
+    document.getElementById("video").classList.remove("hidden");
+} 
+else if (selectedService === "photo") {
+    document.getElementById("photo").classList.remove("hidden");
+}
+else if (selectedService === "web") {
+    document.getElementById("web").classList.remove("hidden");
+} 
+else if (selectedService === "affiliate") {
+    document.getElementById("affiliate").classList.remove("hidden");
+} 
+else {
+    // Default fallback
+    document.getElementById("video").classList.remove("hidden");
+}
+
+// Hide unselected sidebar items
+const sidebarItems = document.querySelectorAll(".sidebar ul li");
+sidebarItems.forEach(item => {
+    const text = item.innerText;
+    if (text.includes("Logout")) {
+        // Always show Logout
+        item.style.display = "block";
+    } else if (selectedService === "video" && text.includes("Video Editing")) {
+        item.style.display = "block";
+    } else if (selectedService === "photo" && text.includes("Photo Editing")) {
+        item.style.display = "block";
+    } else if (selectedService === "web" && text.includes("Website Dev")) {
+        item.style.display = "block";
+    } else if (selectedService === "affiliate" && text.includes("Affiliate")) {
+        item.style.display = "block";
+    } else {
+        item.style.display = "none";
+    }
+});
+
+// Sidebar navigation
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(sec => {
+        sec.classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+    localStorage.setItem("selectedService", id);
+}
+
+// Logout (works for all services)
+function logout() {
+    localStorage.removeItem("user");
+    localStorage.removeItem("pass");
+    localStorage.removeItem("selectedService");
+    localStorage.removeItem("sessionToken");
+    localStorage.removeItem("sessionUser");
+    window.location.href = "index.html";
+}
+
+// Select sample request and populate textarea
+function selectSample(sampleText) {
+    document.getElementById("videoRequest").value = sampleText;
+    // Scroll to textarea
+    document.getElementById("videoRequest").focus();
+    document.getElementById("videoRequest").scrollIntoView({ behavior: "smooth" });
+}
+
+// WhatsApp Admin Number
+const ADMIN_WHATSAPP = "916304101559";
+
+// Send WhatsApp notification to admin
+function sendWhatsAppNotification(service, user, description, files, purposes) {
+    let message = `*🚀 NEW ${service === 'video' ? 'VIDEO EDITING' : 'WEBSITE DEVELOPMENT'} REQUEST*%0A%0A`;
+    message += `👤 *Client:* ${user}%0A`;
+    message += `📝 *Description:* ${description}%0A`;
+    
+    if(service === 'website' && purposes && purposes.length > 0) {
+        const purposeLabels = {
+            smallbusiness: "Small Business",
+            ecommerce: "Online Shop",
+            agency: "Agency/Studio",
+            portfolio: "Portfolio",
+            blog: "Blog/Content",
+            corporate: "Corporate Site",
+            saas: "SaaS/App",
+            community: "Community"
+        };
+        const purposeText = purposes.map(p => purposeLabels[p] || p).join(", ");
+        message += `🎯 *Purpose:* ${purposeText}%0A`;
+    }
+    
+    if(files && files.length > 0) {
+        message += `📎 *Reference Files:* ${files.length} file(s) attached%0A`;
+    }
+    
+    message += `%0A⏰ *Time:* ${new Date().toLocaleString()}`;
+    
+    // Open WhatsApp with pre-filled message
+    const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+// Submit video request
+function submitVideoRequest() {
+    const request = document.getElementById("videoRequest").value;
+    const user = localStorage.getItem("user");
+    
+    if(request === "") {
+        alert("Please write or select a video request");
+        return;
+    }
+    
+    // Get file names
+    const fileNames = uploadedFiles.map(f => f.name);
+    
+    // Save request with timestamp
+    const timestamp = new Date().toISOString();
+    const requestObj = {
+        user: user,
+        description: request,
+        files: uploadedFiles.length,
+        fileNames: fileNames,
+        timestamp: timestamp,
+        service: "video"
+    };
+    
+    // Save to admin tracking
+    let allVideoRequests = JSON.parse(localStorage.getItem("allVideoRequests") || "[]");
+    allVideoRequests.push(requestObj);
+    localStorage.setItem("allVideoRequests", JSON.stringify(allVideoRequests));
+    
+    // Save user's request
+    localStorage.setItem("videoRequest", request);
+    
+    // Send WhatsApp notification to admin
+    sendWhatsAppNotification("video", user, request, fileNames, null);
+    
+    alert("Video request submitted! Admin has been notified via WhatsApp. Proceeding to payment...");
+    
+    // Clear textarea and files
+    document.getElementById("videoRequest").value = "";
+    document.getElementById("fileList").innerHTML = "";
+    uploadedFiles = [];
+    
+    // Redirect to payment page
+    setTimeout(() => {
+        window.location.href = "payment.html";
+    }, 1500);
+}
+
+// File upload handling
+let uploadedFiles = [];
+const fileInput = document.getElementById("fileInput");
+const uploadArea = document.getElementById("uploadArea");
+const fileList = document.getElementById("fileList");
+
+// Click to upload
+uploadArea.addEventListener("click", () => fileInput.click());
+
+// File input change
+fileInput.addEventListener("change", (e) => {
+    handleFiles(e.target.files);
+});
+
+// Drag and drop
+uploadArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = "#00f7ff";
+    uploadArea.style.background = "rgba(0, 247, 255, 0.1)";
+});
+
+uploadArea.addEventListener("dragleave", () => {
+    uploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    uploadArea.style.background = "transparent";
+});
+
+uploadArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    uploadArea.style.background = "transparent";
+    handleFiles(e.dataTransfer.files);
+});
+
+function handleFiles(files) {
+    for (let file of files) {
+        if (file.type.startsWith("video/") || file.type.startsWith("image/")) {
+            uploadedFiles.push(file);
+            addFileToList(file);
+        } else {
+            alert("Please upload video or image files only");
+        }
+    }
+}
+
+function addFileToList(file) {
+    const fileItem = document.createElement("div");
+    fileItem.className = "file-item";
+    
+    const isVideo = file.type.startsWith("video/");
+    const icon = isVideo ? "🎥" : "🖼️";
+    
+    fileItem.innerHTML = `
+        <span>${icon} ${file.name}</span>
+        <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+        <button onclick="removeFile('${file.name}')" class="remove-btn">✕</button>
+    `;
+    
+    fileList.appendChild(fileItem);
+}
+
+function removeFile(fileName) {
+    uploadedFiles = uploadedFiles.filter(f => f.name !== fileName);
+    
+    // Rebuild file list
+    fileList.innerHTML = "";
+    uploadedFiles.forEach(file => addFileToList(file));
+}
+
+// Website Development File Upload
+let webUploadedFiles = [];
+const webFileInput = document.getElementById("webFileInput");
+const webUploadArea = document.getElementById("webUploadArea");
+const webFileList = document.getElementById("webFileList");
+
+// Click to upload
+webUploadArea.addEventListener("click", () => webFileInput.click());
+
+// File input change
+webFileInput.addEventListener("change", (e) => {
+    handleWebFiles(e.target.files);
+});
+
+// Drag and drop
+webUploadArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    webUploadArea.style.borderColor = "#00f7ff";
+    webUploadArea.style.background = "rgba(0, 247, 255, 0.1)";
+});
+
+webUploadArea.addEventListener("dragleave", () => {
+    webUploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    webUploadArea.style.background = "transparent";
+});
+
+webUploadArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    webUploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    webUploadArea.style.background = "transparent";
+    handleWebFiles(e.dataTransfer.files);
+});
+
+function handleWebFiles(files) {
+    for (let file of files) {
+        if (file.type.startsWith("video/") || file.type.startsWith("image/")) {
+            webUploadedFiles.push(file);
+            addWebFileToList(file);
+        } else {
+            alert("Please upload video or image files only");
+        }
+    }
+}
+
+function addWebFileToList(file) {
+    const fileItem = document.createElement("div");
+    fileItem.className = "file-item";
+    
+    const isVideo = file.type.startsWith("video/");
+    const icon = isVideo ? "🎥" : "🖼️";
+    
+    fileItem.innerHTML = `
+        <span>${icon} ${file.name}</span>
+        <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+        <button onclick="removeWebFile('${file.name}')" class="remove-btn">✕</button>
+    `;
+    
+    webFileList.appendChild(fileItem);
+}
+
+function removeWebFile(fileName) {
+    webUploadedFiles = webUploadedFiles.filter(f => f.name !== fileName);
+    
+    // Rebuild file list
+    webFileList.innerHTML = "";
+    webUploadedFiles.forEach(file => addWebFileToList(file));
+}
+
+// Website Purpose Selection
+let selectedPurposes = [];
+
+function togglePurpose(element, purpose) {
+    element.classList.toggle("selected");
+    
+    if(selectedPurposes.includes(purpose)) {
+        selectedPurposes = selectedPurposes.filter(p => p !== purpose);
+    } else {
+        selectedPurposes.push(purpose);
+    }
+}
+
+// Submit web request
+function submitWebRequest() {
+    const request = document.getElementById("webRequest").value;
+    const user = localStorage.getItem("user");
+    
+    if(request === "") {
+        alert("Please describe your website idea");
+        return;
+    }
+    
+    if(selectedPurposes.length === 0) {
+        alert("Please select at least one website purpose");
+        return;
+    }
+    
+    // Get file names
+    const webFileNames = webUploadedFiles.map(f => f.name);
+    
+    // Save request with timestamp
+    const timestamp = new Date().toISOString();
+    const requestObj = {
+        user: user,
+        description: request,
+        purposes: selectedPurposes,
+        files: webUploadedFiles.length,
+        fileNames: webFileNames,
+        timestamp: timestamp,
+        service: "website"
+    };
+    
+    // Save to admin tracking
+    let allWebRequests = JSON.parse(localStorage.getItem("allWebRequests") || "[]");
+    allWebRequests.push(requestObj);
+    localStorage.setItem("allWebRequests", JSON.stringify(allWebRequests));
+    
+    // Save user's request
+    localStorage.setItem("webRequest", request);
+    localStorage.setItem("webPurposes", JSON.stringify(selectedPurposes));
+    
+    // Send WhatsApp notification to admin
+    sendWhatsAppNotification("website", user, request, webFileNames, selectedPurposes);
+    
+    alert("Website request submitted! Admin has been notified via WhatsApp. Proceeding to payment...");
+    
+    // Clear form
+    document.getElementById("webRequest").value = "";
+    webFileList.innerHTML = "";
+    webUploadedFiles = [];
+    selectedPurposes = [];
+    
+    // Clear purpose selections
+    document.querySelectorAll(".purpose-card").forEach(card => {
+        card.classList.remove("selected");
+    });
+    
+    // Redirect to payment page
+    setTimeout(() => {
+        window.location.href = "payment.html";
+    }, 1500);
+}
+
+// ==========================================
+// PHOTO EDITING SECTION
+// ==========================================
+
+// Photo Editing File Upload
+let photoUploadedFiles = [];
+const photoFileInput = document.getElementById("photoFileInput");
+const photoUploadArea = document.getElementById("photoUploadArea");
+const photoFileList = document.getElementById("photoFileList");
+
+// Click to upload
+photoUploadArea.addEventListener("click", () => photoFileInput.click());
+
+// File input change
+photoFileInput.addEventListener("change", (e) => {
+    handlePhotoFiles(e.target.files);
+});
+
+// Drag and drop
+photoUploadArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    photoUploadArea.style.borderColor = "#00f7ff";
+    photoUploadArea.style.background = "rgba(0, 247, 255, 0.1)";
+});
+
+photoUploadArea.addEventListener("dragleave", () => {
+    photoUploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    photoUploadArea.style.background = "transparent";
+});
+
+photoUploadArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    photoUploadArea.style.borderColor = "rgba(0, 247, 255, 0.5)";
+    photoUploadArea.style.background = "transparent";
+    handlePhotoFiles(e.dataTransfer.files);
+});
+
+function handlePhotoFiles(files) {
+    for (let file of files) {
+        if (file.type.startsWith("image/")) {
+            photoUploadedFiles.push(file);
+            addPhotoFileToList(file);
+        } else {
+            alert("Please upload image files only");
+        }
+    }
+}
+
+function addPhotoFileToList(file) {
+    const fileItem = document.createElement("div");
+    fileItem.className = "file-item";
+    
+    fileItem.innerHTML = `
+        <span>🖼️ ${file.name}</span>
+        <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+        <button onclick="removePhotoFile('${file.name}')" class="remove-btn">✕</button>
+    `;
+    
+    photoFileList.appendChild(fileItem);
+}
+
+function removePhotoFile(fileName) {
+    photoUploadedFiles = photoUploadedFiles.filter(f => f.name !== fileName);
+    photoFileList.innerHTML = "";
+    photoUploadedFiles.forEach(file => addPhotoFileToList(file));
+}
+
+// Photo Purpose Selection
+let selectedPhotoPurposes = [];
+
+function togglePhotoPurpose(element, purpose) {
+    element.classList.toggle("selected");
+    
+    if(selectedPhotoPurposes.includes(purpose)) {
+        selectedPhotoPurposes = selectedPhotoPurposes.filter(p => p !== purpose);
+    } else {
+        selectedPhotoPurposes.push(purpose);
+    }
+}
+
+// Select photo sample
+function selectPhotoSample(sampleText) {
+    document.getElementById("photoRequest").value = sampleText;
+    document.getElementById("photoRequest").focus();
+    document.getElementById("photoRequest").scrollIntoView({ behavior: "smooth" });
+}
+
+// Submit photo request
+function submitPhotoRequest() {
+    const request = document.getElementById("photoRequest").value;
+    const user = localStorage.getItem("user");
+    
+    if(request === "") {
+        alert("Please describe your photo editing requirements");
+        return;
+    }
+    
+    if(selectedPhotoPurposes.length === 0) {
+        alert("Please select at least one photo editing type");
+        return;
+    }
+    
+    // Get file names
+    const photoFileNames = photoUploadedFiles.map(f => f.name);
+    
+    // Save request with timestamp
+    const timestamp = new Date().toISOString();
+    const requestObj = {
+        user: user,
+        description: request,
+        purposes: selectedPhotoPurposes,
+        files: photoUploadedFiles.length,
+        fileNames: photoFileNames,
+        timestamp: timestamp,
+        service: "photo"
+    };
+    
+    // Save to admin tracking
+    let allPhotoRequests = JSON.parse(localStorage.getItem("allPhotoRequests") || "[]");
+    allPhotoRequests.push(requestObj);
+    localStorage.setItem("allPhotoRequests", JSON.stringify(allPhotoRequests));
+    
+    // Save user's request
+    localStorage.setItem("photoRequest", request);
+    localStorage.setItem("photoPurposes", JSON.stringify(selectedPhotoPurposes));
+    
+    // Send WhatsApp notification to admin
+    const purposeLabels = {
+        portrait: "Portrait Retouching",
+        product: "Product Photography",
+        wedding: "Wedding Albums",
+        background: "Background Removal",
+        color: "Color Correction",
+        artistic: "Artistic Effects",
+        social: "Social Media Posts",
+        banner: "Banners & Flyers"
+    };
+    const purposeText = selectedPhotoPurposes.map(p => purposeLabels[p] || p).join(", ");
+    
+    let message = `*🚀 NEW PHOTO EDITING REQUEST*%0A%0A`;
+    message += `👤 *Client:* ${user}%0A`;
+    message += `📝 *Description:* ${request}%0A`;
+    message += `🎯 *Type:* ${purposeText}%0A`;
+    if(photoFileNames.length > 0) {
+        message += `📎 *Reference Files:* ${photoFileNames.length} file(s)%0A`;
+    }
+    message += `%0A⏰ *Time:* ${new Date().toLocaleString()}`;
+    
+    const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+    
+    alert("Photo editing request submitted! Admin has been notified via WhatsApp. Proceeding to payment...");
+    
+    // Clear form
+    document.getElementById("photoRequest").value = "";
+    photoFileList.innerHTML = "";
+    photoUploadedFiles = [];
+    selectedPhotoPurposes = [];
+    
+    // Clear purpose selections
+    document.querySelectorAll(".purpose-card").forEach(card => {
+        card.classList.remove("selected");
+    });
+    
+    // Redirect to payment page
+    setTimeout(() => {
+        window.location.href = "payment.html";
+    }, 1500);
+}
+</script>
+</body>
+</html>

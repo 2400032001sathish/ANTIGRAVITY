@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Signup - Antigravity Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <h2>Admin Signup</h2>
+    
+    <div style="background: rgba(0, 247, 255, 0.1); border: 1px solid #00f7ff; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #fff;">
+        <strong>🔐 Security Notice:</strong><br>
+        Only authorized users with phone number <strong>6304101559</strong> can create admin accounts.
+    </div>
+
+    <input type="text" id="adminUsername" placeholder="Create Username">
+    <input type="email" id="adminEmail" placeholder="Email">
+    <input type="tel" id="adminPhone" placeholder="Phone Number (6304101559)" oninput="validateAdminPhone()">
+    <small id="phoneValidation" style="display: none; color: #dc3545; margin-top: -10px; margin-bottom: 10px; display: block;">
+        ❌ Phone number must be 6304101559
+    </small>
+    <input type="password" id="adminPassword" placeholder="Create Password">
+    <input type="password" id="adminConfirmPassword" placeholder="Confirm Password">
+
+    <button onclick="adminSignup()">Sign Up</button>
+
+    <p>Already registered? <a href="admin-login.html">Login</a></p>
+
+    <div id="loader" class="loader hidden"></div>
+</div>
+
+<style>
+#phoneValidation {
+    font-size: 12px;
+    color: #dc3545;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    display: block;
+}
+
+#adminPhone {
+    transition: border-color 0.3s ease;
+}
+
+#adminPhone:focus {
+    border-color: #00f7ff;
+}
+</style>
+
+<script>
+// Check if admin already exists - redirect to login
+window.onload = function() {
+    if(localStorage.getItem("adminUser")) {
+        window.location.href = "admin-login.html";
+    }
+}
+
+// Real-time phone number validation
+function validateAdminPhone() {
+    const phone = document.getElementById("adminPhone").value;
+    const validation = document.getElementById("phoneValidation");
+    const ADMIN_PHONE = "6304101559";
+    
+    if(phone === "") {
+        validation.style.display = "none";
+        document.getElementById("adminPhone").style.borderColor = "";
+        return;
+    }
+    
+    if(phone === ADMIN_PHONE) {
+        validation.style.display = "none";
+        document.getElementById("adminPhone").style.borderColor = "#28a745"; // Green for valid
+        document.getElementById("adminPhone").style.boxShadow = "0 0 10px rgba(40, 167, 69, 0.3)";
+    } else {
+        validation.style.display = "block";
+        document.getElementById("adminPhone").style.borderColor = "#dc3545"; // Red for invalid
+        document.getElementById("adminPhone").style.boxShadow = "0 0 10px rgba(220, 53, 69, 0.3)";
+    }
+}
+
+function adminSignup() {
+    const username = document.getElementById("adminUsername").value;
+    const email = document.getElementById("adminEmail").value;
+    const phone = document.getElementById("adminPhone").value;
+    const password = document.getElementById("adminPassword").value;
+    const confirmPassword = document.getElementById("adminConfirmPassword").value;
+
+    if(username === "" || email === "" || phone === "" || password === "" || confirmPassword === "") {
+        alert("❌ Please fill all fields");
+        return;
+    }
+
+    // ✅ VERIFY ADMIN PHONE NUMBER
+    const ADMIN_PHONE = "6304101559";
+    if(phone !== ADMIN_PHONE) {
+        alert("❌ Invalid phone number!\n\nOnly authorized users with phone number 6304101559 can create admin accounts.");
+        document.getElementById("adminPhone").focus();
+        document.getElementById("adminPhone").style.borderColor = "red";
+        return;
+    }
+
+    if(password !== confirmPassword) {
+        alert("❌ Passwords do not match");
+        return;
+    }
+
+    if(password.length < 6) {
+        alert("❌ Password must be at least 6 characters");
+        return;
+    }
+
+    // Check if admin already exists
+    if(localStorage.getItem("adminUser")) {
+        alert("❌ Admin already registered. Please login.");
+        window.location.href = "admin-login.html";
+        return;
+    }
+
+    // Save admin credentials
+    localStorage.setItem("adminUser", username);
+    localStorage.setItem("adminPass", password);
+    localStorage.setItem("adminEmail", email);
+    localStorage.setItem("adminPhone", phone);
+    localStorage.setItem("userRole", "admin");  // Set role as admin
+    localStorage.setItem("isAdmin", "true");  // Mark as verified admin
+
+    document.getElementById("loader").classList.remove("hidden");
+
+    setTimeout(() => {
+        alert("✅ Admin account created successfully!\nYour phone number has been verified.");
+        window.location.href = "admin-login.html";
+    }, 2000);
+}
+</script>
+
+</body>
+</html>
